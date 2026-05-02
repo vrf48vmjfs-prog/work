@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CashGen — Idées pour gagner de l'argent</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="wrapper">
+  <header>
+    <div class="logo">Cash<span>Gen</span></div>
+    <div class="badge">✦ IA powered</div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-tag">💸 Pour notre génération</div>
+    <h1>Trouve comment<br><em>gagner de l'argent</em><br>dès aujourd'hui</h1>
+    <p>Dis-nous ton profil, on génère des idées concrètes avec un vrai plan d'action personnalisé.</p>
+  </section>
+
+  <div class="profile-card">
+    <h2>✦ Ton profil</h2>
+    <div class="profile-grid">
+      <div class="field">
+        <label>Ton niveau</label>
+        <select id="niveau">
+          <option value="débutant">Débutant — jamais gagné en ligne</option>
+          <option value="intermédiaire">Intermédiaire — quelques bases</option>
+          <option value="avancé">Avancé — j'ai déjà lancé des projets</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Temps disponible</label>
+        <select id="temps">
+          <option value="peu de temps (1-2h/semaine)">1-2h par semaine</option>
+          <option value="modéré (5-10h/semaine)">5-10h par semaine</option>
+          <option value="beaucoup (20h+ par semaine)">20h+ par semaine</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Budget de départ</label>
+        <select id="budget">
+          <option value="zéro budget">0€ — sans argent de départ</option>
+          <option value="petit budget (moins de 50€)">Moins de 50€</option>
+          <option value="budget moyen (50-200€)">50-200€</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Tes compétences / intérêts</label>
+        <input type="text" id="skills" placeholder="ex: réseaux sociaux, dessin, sport..." />
+      </div>
+    </div>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all">Tout</button>
+    <button class="filter-btn" data-filter="debutant">🟢 Débutant</button>
+    <button class="filter-btn" data-filter="rapide">⚡ Rapide</button>
+    <button class="filter-btn" data-filter="sans-argent">🆓 Sans argent</button>
+    <button class="filter-btn" data-filter="revenus">📈 Revenus passifs</button>
+  </div>
+
+  <button class="gen-btn" onclick="generate()" id="genBtn">
+    ✦ Générer mes idées personnalisées
+  </button>
+
+  <div class="error-msg" id="errorMsg">
+    ⚠️ Une erreur s'est produite. Vérifie ta connexion et réessaie.
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <p>L'IA analyse ton profil et génère tes idées...</p>
+  </div>
+
+  <div class="results" id="results">
+    <div class="results-header">
+      <div class="results-title">✦ Tes idées personnalisées</div>
+      <button class="regen-btn" onclick="generate()">↺ Régénérer</button>
+    </div>
+    <div id="cardsContainer"></div>
+  </div>
+
+  <footer>
+    <p>© 2026 CashGen — Fait pour notre génération 🚀</p>
+  </footer>
+</div>
+
+<script>
+  let activeFilter = 'all';
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.filter;
+    });
+  });
+
+  async function generate() {
+    const niveau = document.getElementById('niveau').value;
+    const temps = document.getElementById('temps').value;
+    const budget = document.getElementById('budget').value;
+    const skills = document.getElementById('skills').value || 'pas de compétence particulière';
+
+    const filterMap = {
+      all: '',
+      debutant: 'Toutes les idées doivent être accessibles à des débutants complets.',
+      rapide: 'Toutes les idées doivent pouvoir générer des premiers revenus en moins de 2 semaines.',
+      'sans-argent': 'Toutes les idées doivent être réalisables avec 0€ de budget de départ.',
+      revenus: 'Toutes les idées doivent avoir un potentiel de revenus passifs ou récurrents.'
+    };
+
+    const filterInstruction = filterMap[activeFilter] || '';
+
+    const prompt = `Tu es un expert en entrepreneuriat pour les jeunes de 15 à 25 ans en France.\nGénère exactement 3 idées pour gagner de l'argent adaptées à ce profil :\n- Niveau : ${niveau}\n- Temps disponible : ${temps}\n- Budget : ${budget}\n- Compétences/intérêts : ${skills}\n${filterInstruction}\n\nRéponds UNIQUEMENT en JSON valide, sans markdown, sans backticks, ce format exact :\n{\n  "ideas": [\n    {\n      "title": "Nom de l'idée",\n      "description": "Description courte et motivante en 2 phrases max",\n      "tags": ["debutant", "rapide", "sans-argent"],\n      "earning": "Estimation réaliste ex: 50-300€/mois",\n      "steps": [\n        "Étape 1 concrète",\n        "Étape 2 concrète",\n        "Étape 3 concrète",\n        "Étape 4 concrète"\n      ]\n    }\n  ]\n}\n\nTags disponibles : "debutant", "rapide", "sans-argent", "revenus". Mets 1 à 3 tags pertinents par idée.\nLes étapes doivent être ultra-concrètes et actionnables immédiatement. Idées adaptées aux jeunes français 2025.`;
+
+    document.getElementById('genBtn').disabled = true;
+    document.getElementById('loading').classList.add('show');
+    document.getElementById('results').classList.remove('show');
+    document.getElementById('errorMsg').classList.remove('show');
+
+    try {
+      const response = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt })
+      });
+      const data = await response.json();
+      const text = data.content?.[0]?.text || '';
+      const cleaned = text.replace(/```json|```/g, '').trim();
+      const parsed = JSON.parse(cleaned);
+      renderCards(parsed.ideas);
+    } catch (e) {
+      document.getElementById('errorMsg').classList.add('show');
+    } finally {
+      document.getElementById('loading').classList.remove('show');
+      document.getElementById('genBtn').disabled = false;
+    }
+  }
+
+  function renderCards(ideas) {
+    const container = document.getElementById('cardsContainer');
+    container.innerHTML = '';
+    ideas.forEach((idea, i) => {
+      const tagsHTML = (idea.tags || []).map(t => `<span class="tag ${t}">${tagLabel(t)}</span>`).join('');
+      const stepsHTML = (idea.steps || []).map((s, j) => `<li><span class="step-num">${j+1}</span><span>${s}</span></li>`).join('');
+      const card = document.createElement('div');
+      card.className = 'idea-card';
+      card.style.animationDelay = `${i * 0.07}s`;
+      card.innerHTML = `
+        <div class="idea-top">
+          <div class="idea-title">${idea.title}</div>
+          <div class="idea-tags">${tagsHTML}</div>
+        </div>
+        <div class="idea-desc">${idea.description}</div>
+        <div class="idea-plan" id="plan-${i}">
+          <h4>Plan d'action</h4>
+          <ul class="plan-steps">${stepsHTML}</ul>
+        </div>
+        <div class="idea-footer">
+          <div class="earn-estimate">💰 ${idea.earning || 'À définir'}</div>
+          <button class="toggle-plan" id="btn-${i}" onclick="togglePlan(${i})">Voir le plan →</button>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+    document.getElementById('results').classList.add('show');
+  }
+
+  function togglePlan(i) {
+    const plan = document.getElementById(`plan-${i}`);
+    const btn = document.getElementById(`btn-${i}`);
+    plan.classList.toggle('open');
+    btn.classList.toggle('open');
+    btn.textContent = plan.classList.contains('open') ? 'Masquer ↑' : 'Voir le plan →';
+  }
+
+  function tagLabel(t) {
+    const map = { debutant: '🟢 Débutant', rapide: '⚡ Rapide', 'sans-argent': '🆓 Gratuit', revenus: '📈 Passif' };
+    return map[t] || t;
+  }
+</script>
+</body>
+</html>
